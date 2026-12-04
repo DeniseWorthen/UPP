@@ -185,7 +185,10 @@ if(CMAKE_Fortran_COMPILER_ID MATCHES "^(Intel)$")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(IntelLLVM)$")
   set(CMAKE_Fortran_FLAGS
       "-g -traceback -fp-model precise -free -convert big_endian")
-  set(CMAKE_Fortran_FLAGS_RELEASE "-O3")
+  # Route all math calls (scalar and vector) to bitwise-reproducible SVML, so no loop
+  # mixes Intel and glibc math when ufs-weather-model links glibc's libm first
+  # (layout reproducibility); same flags as ufs-weather-model cmake/IntelLLVM.cmake.
+  set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -fimf-use-svml=true -fimf-arch-consistency=true")
   set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -check all -shared-intel -diag-disable=10444 -check noarg_temp_created -ftrapuv")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
   set(CMAKE_Fortran_FLAGS
